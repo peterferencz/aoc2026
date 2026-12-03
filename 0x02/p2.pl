@@ -1,19 +1,8 @@
 
-read_file(Filename, Lines) :-
-    open(Filename, read, Str, [encoding(utf8)]),
-    read_lines(Str, Lines),
-    close(Str).
-
-read_lines(Stream, []) :-
-    at_end_of_stream(Stream), !.
-
-read_lines(Stream, Lines) :-
-    read_line_to_string(Stream, Line),
-    (   Line == end_of_file ->  Lines = []
-    ;   Lines = [Line|Rest],
-        read_lines(Stream, Rest)
-    ).
-
+read_file(File, Lines) :-
+    read_file_to_string(File, String, [encoding(utf8)]),
+    split_string(String, "\n", "\r", Lines0),
+    exclude(==(""), Lines0, Lines).
 
 
 
@@ -30,7 +19,7 @@ part_2 :-
 
 
 optimize(Ins, Optimized) :-
-    delete_one(r, Ins, InsMinR),
+    selectchk(r, Ins, InsMinR),
     optimizeAcc(InsMinR, r, [], OptimizedReverseM1),
     reverse(OptimizedReverseM1, OptimizedM1),
     Optimized = [r|OptimizedM1].
@@ -42,14 +31,9 @@ optimizeAcc(Instructions, Current, Acc, Optimized) :-
     % writeln(Instructions),
     getNextTarget(Current, Instructions, Optimal),
     % writeln(Optimal),
-    delete_one(Optimal, Instructions, Remaining),
+    selectchk(Optimal, Instructions, Remaining),
     % writeln(Remaining),
     optimizeAcc(Remaining, Optimal, [Optimal|Acc], Optimized).
-
-delete_one(_, [], []).
-delete_one(Term, [Term|Tail], Tail).
-delete_one(Term, [Head|Tail], [Head|Result]) :-
-  delete_one(Term, Tail, Result).
 
 
 
@@ -71,14 +55,19 @@ solveAcc([Ins|T], Current, Acc, Steps) :-
     NewSteps is Acc + StepDiff,
     solveAcc(T, Ins, NewSteps, Steps).
 
+
+color_index(r, 0).
+color_index(o, 1).
+color_index(y, 2).
+color_index(g, 3).
+color_index(b, 4).
+color_index(v, 5).
+color_length(6).
 step(From, To, Step) :-
-    List = [ r, o, y, g, b, v ],
-    length(List, L),
-    nth0(If, List, From),
-    nth0(It, List, To),
-    (   If < It ->  Step is It - If
-    ;   Step is L - If + It
-    ), !.
+    color_length(L),
+    color_index(From, If),
+    color_index(To, It),
+    Step is (It - If - 1) mod L + 1.
 
 
 
