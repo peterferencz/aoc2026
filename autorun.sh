@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+export TERM=xterm
+
 if [ "$#" -eq 0 ]; then
   echo "Usage: $0 <command> [args... including file.pl]" >&2
   exit 1
